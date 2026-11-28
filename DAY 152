@@ -1,0 +1,40 @@
+#include<stdio.h>
+#include<string.h>
+
+enum Gender {
+MALE,
+FEMALE,
+OTHER,
+};
+struct person {
+enum Gender gender;
+};
+
+int main(void){
+char input[32];
+struct Person p;
+
+if(scan("%31s", input) ==1) {
+if (strcmp(input, "Gender=MALE") ==0) {
+p.gender = MALE;
+}
+else if(strcmp(input, "Gender=FEMALE) {
+p.gender = FEMALE;
+}
+else {
+p.gender = OTHER;
+}
+switch (p.gender ) {
+case MALE:
+printf("MALE\n");
+break;
+case FEMALE:
+printf("Female\n");
+break;
+case OTHER:
+printf("Other\n");
+break;
+}
+}
+return 0;
+}
