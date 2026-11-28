@@ -1,0 +1,38 @@
+#include <stdio.h>
+
+struct Student {
+    char name[50];
+    int roll_no;
+    int marks;
+};
+
+int main(void) {
+    int n, i, topper_idx = 0;
+
+    if (scanf("%d", &n) != 1 || n <= 0) {
+        return 1;
+    }
+
+    struct Student students[n];
+
+    for (i = 0; i < n; i++) {
+        if (scanf("%49s %d %d",
+                  students[i].name,
+                  &students[i].roll_no,
+                  &students[i].marks) != 3) {
+            return 1;
+        }
+    }
+
+    for (i = 1; i < n; i++) {
+        if (students[i].marks > students[topper_idx].marks) {
+            topper_idx = i;
+        }
+    }
+
+    printf("Topper: %s (Marks: %d)\n",
+           students[topper_idx].name,
+           students[topper_idx].marks);
+
+    return 0;
+}
