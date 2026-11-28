@@ -1,0 +1,21 @@
+#include <stdio.h>
+
+struct Student {
+    char name[50];
+    int roll_no;
+    int marks;
+};
+
+void printStudent(struct Student s) {
+    printf("Name: %s | Roll: %d | Marks: %d\n", s.name, s.roll_no, s.marks);
+}
+
+int main(void) {
+    struct Student st;
+
+    if (scanf(" Student: %49s %d %d", st.name, &st.roll_no, &st.marks) == 3) {
+        printStudent(st);
+    }
+
+    return 0;
+}
