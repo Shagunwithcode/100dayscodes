@@ -1,0 +1,59 @@
+
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_TEXT 1000
+#define MAX_WORDS 200
+#define MAX_LEN 50
+
+int main() {
+    char text[MAX_TEXT];
+    char words[MAX_WORDS][MAX_LEN];
+    int count[MAX_WORDS] = {0};
+    int uniqueWords = 0;
+
+    printf("Enter the text:\n");
+    if (fgets(text, sizeof(text), stdin) == NULL) {
+        return 1;
+    }
+
+    // Remove trailing newline character if present
+    text[strcspn(text, "\n")] = '\0';
+
+    // Split text into words using spaces and tabs as delimiters
+    // (Punctuation stays attached to match the expected output: "text." and "document.")
+    char *token = strtok(text, " \t\r");
+
+    while (token != NULL) {
+        int found = 0;
+
+        // Check if the word is already recorded
+        for (int i = 0; i < uniqueWords; i++) {
+            if (strcmp(words[i], token) == 0) {
+                count[i]++;
+                found = 1;
+                break;
+            }
+        }
+
+        // If it's a new word, add it to the array
+        if (!found && uniqueWords < MAX_WORDS) {
+            strcpy(words[uniqueWords], token);
+            count[uniqueWords] = 1;
+            uniqueWords++;
+        }
+
+        token = strtok(NULL, " \t\r");
+    }
+
+    // Print results
+    printf("Word Count:\n");
+    for (int i = 0; i < uniqueWords; i++) {
+        printf("\"%s\" occurs %d %s.\n", 
+               words[i], 
+               count[i], 
+               (count[i] == 1) ? "time" : "times");
+    }
+
+    return 0;
+}
