@@ -1,0 +1,113 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define ROWS 7   // Must be odd
+#define COLS 11  // Must be odd
+
+char maze[ROWS][COLS];
+int visited[ROWS][COLS];
+
+// Directions: Up, Right, Down, Left
+int dRow[] = {-1, 0, 1, 0};
+int dCol[] = {0, 1, 0, -1};
+
+// Shuffle directions for randomized DFS maze generation
+void shuffle(int arr[], int n) {
+    for (int i = n - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        int temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+    }
+}
+
+// Carve passages using Recursive Backtracking (DFS)
+void generateMaze(int r, int c) {
+    maze[r][c] = ' ';
+    int dirs[] = {0, 1, 2, 3};
+    shuffle(dirs, 4);
+
+    for (int i = 0; i < 4; i++) {
+        int dir = dirs[i];
+        int nr = r + dRow[dir] * 2;
+        int nc = c + dCol[dir] * 2;
+
+        // Check bounds and if the target cell is still a wall
+        if (nr > 0 && nr < ROWS - 1 && nc > 0 && nc < COLS - 1 && maze[nr][nc] == '#') {
+            maze[r + dRow[dir]][c + dCol[dir]] = ' '; // Knock down wall between cells
+            generateMaze(nr, nc);
+        }
+    }
+}
+
+// Find path from (r, c) to End using DFS
+int solveMaze(int r, int c, int endR, int endC) {
+    if (r == endR && c == endC) {
+        maze[r][c] = '*'; // Mark end of path with '*' as shown in expected output
+        return 1;
+    }
+
+    visited[r][c] = 1;
+
+    for (int i = 0; i < 4; i++) {
+        int nr = r + dRow[i];
+        int nc = c + dCol[i];
+
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS &&
+            !visited[nr][nc] && (maze[nr][nc] == ' ' || maze[nr][nc] == 'E')) {
+            
+            if (solveMaze(nr, nc, endR, endC)) {
+                if (maze[r][c] != 'S') {
+                    maze[r][c] = '*';
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+void printMaze() {
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            printf("%c", maze[i][j]);
+            if (j < COLS - 1) printf(" ");
+        }
+        printf("\n");
+    }
+}
+
+int main() {
+    srand((unsigned int)time(NULL));
+
+    // 1. Initialize grid completely with walls ('#')
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            maze[i][j] = '#';
+            visited[i][j] = 0;
+        }
+    }
+
+    // 2. Generate random passages starting from (1, 1)
+    generateMaze(1, 1);
+
+    // 3. Set Start ('S') on the left border and End ('E') on the right border
+    int startR = 1, startC = 0;
+    int endR = ROWS - 2, endC = COLS - 1;
+    maze[startR][startC] = 'S';
+    maze[endR][endC] = 'E';
+
+    printf("Random Maze:\n");
+    printMaze();
+
+    // 4. Solve the maze and print the marked path
+    if (solveMaze(startR, startC, endR, endC)) {
+        printf("Path:\n");
+        printMaze();
+    } else {
+        printf("No path found.\n");
+    }
+
+    return 0;
+}
